@@ -1,0 +1,37 @@
+# Python virtual environments
+myenv/
+venv/
+.venv/
+
+# Environment variables (API keys)
+.env
+.env.*
+!.env.example
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# ChromaDB local database
+chroma_db/
+chroma_data/
+chroma_storage/
+
+# React / Node.js
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# Python testing
+.pytest_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
