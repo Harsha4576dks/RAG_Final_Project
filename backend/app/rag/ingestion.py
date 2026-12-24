@@ -95,14 +95,11 @@ def create_chunks(pages):
 def generate_embeddings(chunks):
     
     texts = [chunk["text"] for chunk in chunks]
-
     batch_size = 50
     all_embeddings = []
 
     for start in range(0, len(texts), batch_size):
-
         batch = texts[start:start + batch_size]
-
         print(f"Processing batch starting at chunk {start}")
 
         try:
@@ -112,11 +109,9 @@ def generate_embeddings(chunks):
             )
 
         except Exception as error:
-
             print("Batch failed:", error)
 
             for index, text in enumerate(batch):
-
                 try:
                     openai_client.embeddings.create(
                         model="nvidia/nemotron-3.5-embed-1b:free",
@@ -124,17 +119,14 @@ def generate_embeddings(chunks):
                     )
 
                 except Exception as chunk_error:
-
                     print("Problematic chunk:", start + index)
                     print("Chunk preview:", repr(text[:200]))
                     print("Error:", chunk_error)
 
             raise
 
-        embeddings = sorted(
-            response.data,
-            key=lambda item: item.index
-        )
+        embeddings = sorted( response.data,
+                              key=lambda item: item.index )
 
         for item in embeddings:
             all_embeddings.append(item.embedding)
