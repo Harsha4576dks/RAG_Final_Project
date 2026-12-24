@@ -125,8 +125,7 @@ def generate_embeddings(chunks):
 
             raise
 
-        embeddings = sorted( response.data,
-                              key=lambda item: item.index )
+        embeddings = sorted( response.data, key=lambda item: item.index )
 
         for item in embeddings:
             all_embeddings.append(item.embedding)
@@ -136,20 +135,13 @@ def generate_embeddings(chunks):
 
 def store_chunks(chunks, embeddings, source):
 
-    collection.delete(
-        where={"source": source}
-    )
-
+    collection.delete( where={"source": source})
     ids = []
-
     documents = []
-
     metadatas = []
 
     for index, chunk in enumerate(chunks):
-
         ids.append(f"{source}_chunk_{index}")
-
         documents.append(chunk["text"])
 
         metadatas.append({
