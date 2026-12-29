@@ -1,5 +1,5 @@
-from rag_pipeline import answer_question
-from logger_config import logger
+from ..rag.rag_pipeline import answer_question
+from ..core.logger_config import logger
 
 def process_question(question: str):
 

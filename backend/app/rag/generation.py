@@ -5,7 +5,7 @@ import re
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from retrieval import retrieve_documents
+from .retrieval import retrieve_documents
 
 load_dotenv()
 

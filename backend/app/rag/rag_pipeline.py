@@ -1,5 +1,5 @@
-from retrieval import retrieve_documents
-from generation import prepare_context, generate_answer, validate_citations
+from .retrieval import retrieve_documents
+from .generation import prepare_context, generate_answer, validate_citations
 
 
 def answer_question(question):
