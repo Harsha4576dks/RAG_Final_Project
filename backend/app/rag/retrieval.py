@@ -35,7 +35,6 @@ def generate_query_embedding(question):
 def retrieve_documents(question, top_k=3, source=None, max_distance=None):
 
     total_chunks = collection.count()
-
     if total_chunks == 0:
         return []
 
@@ -59,7 +58,6 @@ def retrieve_documents(question, top_k=3, source=None, max_distance=None):
     documents = results["documents"][0]
     metadatas = results["metadatas"][0]
     distances = results["distances"][0]
-
     ids = results["ids"][0]
 
     for chunk_id, document, metadata, distance in zip(
