@@ -5,7 +5,6 @@ import pytest
 from backend.app.rag import ingestion
 
 
-# Test 1: Verify PDF text extraction
 def test_extract_text():
 
     mock_page = MagicMock()
@@ -22,7 +21,6 @@ def test_extract_text():
     assert result[0]["text"] == "Python programming"
 
 
-# Test 2: Verify text chunking
 def test_create_chunks():
 
     pages = [
@@ -39,7 +37,6 @@ def test_create_chunks():
     assert "Python is easy." in result[0]["text"]
 
 
-# Test 3: Verify empty pages
 def test_empty_pages():
 
     result = ingestion.create_chunks([])
@@ -47,7 +44,6 @@ def test_empty_pages():
     assert result == []
 
 
-# Test 4: Verify long paragraph chunking
 def test_long_paragraph():
 
     pages = [
