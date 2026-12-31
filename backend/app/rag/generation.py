@@ -10,13 +10,13 @@ from .retrieval import retrieve_documents
 load_dotenv()
 
 client = OpenAI(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="https://openrouter.ai/api/v1"
+    api_key=os.getenv("GROQ_API_KEY"),
+    base_url="https://api.groq.com/openai/v1"
 )
 
-MODEL = os.getenv("OPENROUTER_CHAT_MODEL")
+MODEL = os.getenv("GROQ_CHAT_MODEL")
 if not MODEL:
-    raise ValueError("OPENROUTER_CHAT_MODEL is missing")
+    raise ValueError("GROQ_CHAT_MODEL is missing")
 
 
 
