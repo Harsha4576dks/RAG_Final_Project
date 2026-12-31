@@ -1,0 +1,34 @@
+[
+  {
+    "question": "What is Python inheritance?",
+    "expected_answer": "Inheritance allows a child class to acquire properties and methods from a parent class."
+  },
+  {
+    "question": "Who created Python?",
+    "expected_answer": "Python was created by Guido van Rossum."
+  },
+  {
+    "question": "What is code reusability?",
+    "expected_answer": "Code reusability means using existing code instead of writing the same functionality again."
+  },
+  {
+    "question": "What is the main purpose of a list in Python?",
+    "expected_answer": "A list stores multiple items in a single ordered collection."
+  },
+  {
+    "question": "What is React?",
+    "expected_answer": "React is an open-source JavaScript library for building user interfaces, primarily for single-page applications, using a component-based architecture."
+  },
+  {
+    "question": "What is a Date Picker in React?",
+    "expected_answer": "A Date Picker in React is a UI component that allows users to select a date or date range from a calendar pop-up or dropdown."
+  },
+  {
+    "question": "What are the features of React?",
+    "expected_answer": "React features include a component-based architecture, virtual DOM, declarative UI, JSX, unidirectional data flow, hooks, ecosystem support and routing, fast rendering and performance, developer tools, and an open-source community."
+  },
+  {
+    "question": "Which libraries are commonly used for date pickers in React?",
+    "expected_answer": "Popular libraries include react-datepicker, react-date-range, react-dates (Airbnb), MUI DatePicker, and Ant Design DatePicker."
+  }
+]
