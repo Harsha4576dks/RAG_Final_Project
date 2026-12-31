@@ -3,7 +3,7 @@ import chromadb
 from dotenv import load_dotenv
 from pypdf import PdfReader
 
-from .embeddings import generate_google_embeddings
+from .google_embeddings import generate_google_embeddings
 
 load_dotenv()
 
