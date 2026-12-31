@@ -2,21 +2,17 @@ import os
 import chromadb
 from dotenv import load_dotenv
 from pypdf import PdfReader
-from openai import OpenAI
+
+from .embeddings import generate_google_embeddings
 
 load_dotenv()
-
-openai_client = OpenAI(
-        api_key=os.getenv("OPENROUTER_API_KEY"),
-        base_url="https://openrouter.ai/api/v1"
-    )
 
 client = chromadb.PersistentClient(
     path="./chroma_db"
 )
 
 collection = client.get_or_create_collection(
-    name="pdf_documents"
+    name="pdf_documents_google"
 )
 
 def extract_text(pdf_path):
@@ -93,42 +89,18 @@ def create_chunks(pages):
 
 
 def generate_embeddings(chunks):
-    
     texts = [chunk["text"] for chunk in chunks]
-    batch_size = 50
+    batch_size = 100
     all_embeddings = []
 
     for start in range(0, len(texts), batch_size):
         batch = texts[start:start + batch_size]
         print(f"Processing batch starting at chunk {start}")
-
-        try:
-            response = openai_client.embeddings.create(
-                model="nvidia/nemotron-3.5-embed-1b:free",
-                input=batch
-            )
-
-        except Exception as error:
-            print("Batch failed:", error)
-
-            for index, text in enumerate(batch):
-                try:
-                    openai_client.embeddings.create(
-                        model="nvidia/nemotron-3.5-embed-1b:free",
-                        input=[text]
-                    )
-
-                except Exception as chunk_error:
-                    print("Problematic chunk:", start + index)
-                    print("Chunk preview:", repr(text[:200]))
-                    print("Error:", chunk_error)
-
-            raise
-
-        embeddings = sorted( response.data, key=lambda item: item.index )
-
-        for item in embeddings:
-            all_embeddings.append(item.embedding)
+        embeddings = generate_google_embeddings(
+            batch,
+            task_type="RETRIEVAL_DOCUMENT",
+        )
+        all_embeddings.extend(embeddings)
 
     return all_embeddings
 

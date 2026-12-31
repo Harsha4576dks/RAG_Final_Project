@@ -3,7 +3,8 @@ import sys
 import chromadb
 
 from dotenv import load_dotenv
-from openai import OpenAI
+
+from .embeddings import generate_google_embeddings
 
 load_dotenv()
 
@@ -12,24 +13,16 @@ client = chromadb.PersistentClient(
 )
 
 collection = client.get_or_create_collection(
-    name = "pdf_documents"
+    name = "pdf_documents_google"
 )
-
-openai_client  = OpenAI(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="https://openrouter.ai/api/v1"
-)
-
-
 
 def generate_query_embedding(question):
-
-    response =  openai_client.embeddings.create(
-        model = "nvidia/nemotron-3.5-embed-1b:free",
-        input = [question]
+    embeddings = generate_google_embeddings(
+        [question],
+        task_type="RETRIEVAL_QUERY",
     )
 
-    return response.data[0].embedding
+    return embeddings[0]
 
 
 def retrieve_documents(question, top_k=3, source=None, max_distance=None):
