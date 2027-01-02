@@ -81,11 +81,15 @@ def create_chunks(pages):
             next_start = end - chunk_overlap
 
             start = max(next_start, start + 1)
-            
+
     return chunks
 
 
 def generate_embeddings(chunks):
+
+    if not chunks:
+        return []
+    
     texts = [chunk["text"] for chunk in chunks]
     batch_size = 100
     all_embeddings = []
@@ -97,6 +101,9 @@ def generate_embeddings(chunks):
             batch,
             task_type="RETRIEVAL_DOCUMENT",
         )
+
+        if len(embeddings) != len(batch):
+            raise ValueError("Embedding count does not match chunk count")
         all_embeddings.extend(embeddings)
 
     return all_embeddings
@@ -104,7 +111,12 @@ def generate_embeddings(chunks):
 
 def store_chunks(chunks, embeddings, source):
 
-    collection.delete( where={"source": source})
+    if not chunks:
+        raise ValueError("No chunks available")
+
+    if len(chunks) != len(embeddings):
+        raise ValueError("Chunks and embeddings count mismatch")
+    
     ids = []
     documents = []
     metadatas = []
@@ -119,6 +131,12 @@ def store_chunks(chunks, embeddings, source):
             "chunk_number": index
         })
 
+    collection.delete(
+        where={
+            "source": source
+        }
+    )
+
     collection.upsert(
         ids=ids,
         documents=documents,
@@ -127,6 +145,7 @@ def store_chunks(chunks, embeddings, source):
     )
 
     print(f"Successfully indexed {source}")
+    print(f"Total chunks: {len(chunks)}")
 
 
 
