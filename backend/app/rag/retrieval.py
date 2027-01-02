@@ -21,11 +21,21 @@ def generate_query_embedding(question):
         [question],
         task_type="RETRIEVAL_QUERY",
     )
+    if not embeddings:
+        raise ValueError(
+            "Failed to generate query embedding"
+        )
 
     return embeddings[0]
 
 
-def retrieve_documents(question, top_k=3, source=None, max_distance=None):
+def retrieve_documents(question, top_k=5, source=None, max_distance=None):
+
+    if not question or not question.strip():
+        return []
+
+    if top_k < 1:
+        raise ValueError("top_k must be greater than zero")
 
     total_chunks = collection.count()
     if total_chunks == 0:
@@ -79,7 +89,7 @@ if __name__ == "__main__":
 
     results = retrieve_documents(
         question="What is a function?",
-        top_k=3,
+        top_k=5,
         source="python.pdf"
     )
 
