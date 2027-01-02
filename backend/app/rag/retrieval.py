@@ -83,13 +83,39 @@ def retrieve_documents(question, top_k=5, source=None, max_distance=None):
     return retrieved_chunks
 
 
+def check_indexed_documents():
+
+    results = collection.get(
+        include=["metadatas"]
+    )
+
+    sources = {}
+
+    for metadata in results["metadatas"]:
+
+        filename = metadata["source"]
+
+        sources[filename] = sources.get(filename, 0) + 1
+
+    print("\n========== INDEXED DOCUMENTS ==========")
+
+    print("Total chunks:", collection.count())
+
+    for filename, count in sources.items():
+        print(f"{filename}: {count} chunks")
+
+    print("=======================================")
+
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
 
+    check_indexed_documents()
+
     results = retrieve_documents(
-        question="What is a function?",
-        top_k=5,
-        source="python.pdf"
+        question="What react how does this work?",
+        top_k=5
     )
 
     if not results:

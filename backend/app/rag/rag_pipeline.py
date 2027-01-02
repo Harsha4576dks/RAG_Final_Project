@@ -25,7 +25,8 @@ def answer_question(question):
                 "sources": [],
                 "citation_check": {
                     "valid_sources": [],
-                    "invalid_sources": []
+                    "invalid_sources": [],
+                    "unused_sources": []
                 }
             }
 
@@ -43,7 +44,8 @@ def answer_question(question):
                 "chunk_id": document["id"],
                 "source": document["source"],
                 "page_number": document["page_number"],
-                "text": document["text"]
+                "text": document["text"],
+                "distance": document["distance"]
             })
 
 
@@ -73,14 +75,20 @@ if __name__ == "__main__":
 
         result = answer_question(question)
 
-        print("\nAnswer: ")
+        print("\nSTATUS:")
+        print(result["status"])
+        print("\nANSWER:")
         print(result["answer"])
-        print("\nSOURCES: ")
+        print("\nSOURCES:")
 
         for source in result["sources"]:
-            print(
-                source["citation"],
-                source["source"],
-                "page:",
-                source["page_number"]
-            )       
+            print("\nCitation:", source["citation"])
+            print("File:", source["source"])
+            print("Page:", source["page_number"])
+            print("Distance:", source["distance"])
+            print("Content:", source["text"])
+
+        if "citation_check" in result:
+
+            print("\nCITATION CHECK:")
+            print(result["citation_check"])
