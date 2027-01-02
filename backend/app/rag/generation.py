@@ -1,6 +1,7 @@
 import os
 import sys
 import re
+import json
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -161,3 +162,91 @@ def validate_citations(answer, documents):
         "unused_sources": sorted(unused_sources)
     }
 
+
+
+def rerank_documents(question, documents, top_k=5):
+
+    if not documents:
+        return []
+
+    document_text = ""
+
+    for index, document in enumerate(documents):
+
+        document_text += f"""
+        DOCUMENT {index}
+        Source: {document['source']}
+        Page: {document['page_number']}
+        Content: {document['text']}
+        """
+
+    prompt = f"""
+You are a document relevance evaluator.
+
+Evaluate how relevant each document is to answering
+the user's question.
+
+USER QUESTION:
+{question}
+
+DOCUMENTS:
+{document_text}
+
+Return ONLY a JSON array containing document indexes
+ranked from most relevant to least relevant.
+
+Example:
+[2, 0, 3, 1]
+
+Do not include explanations.
+Do not include indexes that do not exist.
+"""
+
+    try:
+
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0
+        )
+
+        result = response.choices[0].message.content.strip()
+
+        ranked_indexes = re.search(r"\[[\d,\s]*\]", result)
+
+        if not ranked_indexes:
+            return documents[:top_k]
+
+        indexes = json.loads(ranked_indexes.group())
+
+        reranked_documents = []
+
+        for index in indexes:
+
+            if (
+                isinstance(index, int)
+                and 0 <= index < len(documents)
+                and documents[index] not in reranked_documents
+            ):
+
+                reranked_documents.append(documents[index])
+
+        
+        for document in documents:
+
+            if document not in reranked_documents:
+                reranked_documents.append(document)
+
+        return reranked_documents[:top_k]
+
+    except Exception as error:
+
+        print("Reranking error:", error)
+
+        
+        return documents[:top_k]
