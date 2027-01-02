@@ -1,6 +1,7 @@
 import os
 import re
 import chromadb
+
 from pathlib import Path
 from dotenv import load_dotenv
 from pypdf import PdfReader
@@ -151,34 +152,35 @@ def store_chunks(chunks, embeddings, source):
 
 def ingest_all_pdfs():
 
-    folder_path = "documents"
-    for filename in os.listdir(folder_path):
-        if filename.lower().endswith(".pdf"):
+    folder_path = Path("documents")
+    if not folder_path.exists():
+        print("Documents folder not found")
+        return
 
-            pdf_path = os.path.join(
-                folder_path,
-                filename
-            )
+    for pdf_path in folder_path.iterdir():
+        if pdf_path.suffix.lower() != ".pdf":
+            continue
+        print("\nProcessing:", pdf_path.name)
 
-            print("\nProcessing:", filename)
+    
+        pages = extract_text(pdf_path)
+        if not pages:
+            print("No extractable text:", pdf_path.name)
+            continue
 
-            pages = extract_text(pdf_path)
-            if not pages:
-                print("No extractable text:", filename)
-                continue
+        chunks = create_chunks(pages)
+        if not chunks:
+            print("No chunks created:", pdf_path.name)
+            continue
 
-            chunks = create_chunks(pages)
-            if not chunks:
-                print("No chunks created:", filename)
-                continue
-
-            embeddings = generate_embeddings(chunks)
+        embeddings = generate_embeddings(chunks)
             
-            store_chunks(
-                chunks,
-                embeddings,
-                filename
+        store_chunks(
+            chunks,
+            embeddings,
+            pdf_path.name
             )
+
 
 def ingest_pdf(pdf_path):
 
