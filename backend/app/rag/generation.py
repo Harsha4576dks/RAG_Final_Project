@@ -250,3 +250,66 @@ Do not include indexes that do not exist.
 
         
         return documents[:top_k]
+
+
+
+def rewrite_query(question, chat_history=None):
+
+    if not chat_history:
+        return question
+
+    history_text = ""
+
+    for message in chat_history[-6:]:
+
+        history_text += f"""
+        {message['role']}: {message['content']}
+        """
+
+    prompt = f"""
+You are a query rewriting assistant.
+
+Your task is to convert the user's latest question
+into a standalone question using conversation history.
+
+CONVERSATION HISTORY:
+{history_text}
+
+LATEST QUESTION:
+{question}
+
+RULES:
+
+1. Resolve references such as it, they, this and that.
+2. Understand the previous conversation.
+3. Preserve the original meaning.
+4. Do not answer the question.
+5. If the question is already clear, keep it unchanged.
+
+Return ONLY the rewritten question.
+"""
+
+    try:
+
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0
+        )
+
+        rewritten_question = response.choices[0].message.content
+        if not rewritten_question:
+            return question
+
+        return rewritten_question.strip()
+
+    except Exception as error:
+
+        print("Query rewriting error:", error)
+
+        return question
