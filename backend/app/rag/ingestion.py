@@ -1,5 +1,7 @@
 import os
+import re
 import chromadb
+from pathlib import Path
 from dotenv import load_dotenv
 from pypdf import PdfReader
 
@@ -22,6 +24,11 @@ def extract_text(pdf_path):
 
     for page_number, page in enumerate(reader.pages):
         text = page.extract_text() or ""
+        text = text.replace("\r\n", "\n")
+        text = re.sub(r"(?<=\w)-\n(?=\w)", "", text)
+        text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
+        text = re.sub(r"[ \t]+", " ", text)
+        text = re.sub(r"\n{3,}", "\n\n", text)
         text = text.strip()
 
         if text:
@@ -37,54 +44,44 @@ def create_chunks(pages):
 
     chunks = []
     chunk_size = 1000
+    chunk_overlap = 150
 
     for page in pages:
-        paragraphs = [
-            p.strip()
-            for p in page["text"].split("\n\n")
-            if p.strip()
-        ]
+        text = page["text"]
+        start = 0
 
-        current_chunk = ""
+        while start < len(text):
+            end = min(
+                start + chunk_size,
+                len(text)
+            )
 
-        for paragraph in paragraphs:
-            if len(paragraph) > chunk_size:
-                if current_chunk:
-                    chunks.append({
-                        "text": current_chunk,
-                        "page_number": page["page_number"]
-                    })
-                    current_chunk = ""
-
-                for start in range(0, len(paragraph), chunk_size):
-                    piece = paragraph[start: start + chunk_size].strip()
-                    if piece:
-                        chunks.append({
-                            "text": piece,
-                            "page_number": page["page_number"]
-                        })
-
-                continue
-
-            if len(current_chunk) + len(paragraph) <= chunk_size:
-                current_chunk = (
-                    current_chunk + "\n\n" + paragraph
-                    if current_chunk else paragraph
+            if end < len(text):
+                 boundary = max(
+                    text.rfind(". ", start, end),
+                    text.rfind("? ", start, end),
+                    text.rfind("! ", start, end),
+                    text.rfind("\n", start, end)
                 )
-            else:
+
+                 if boundary > start + chunk_size * 0.7:
+                     end = boundary + 1
+
+            chunk_text = text[start:end].strip()
+
+            if chunk_text:
                 chunks.append({
-                    "text": current_chunk,
+                    "text": chunk_text,
                     "page_number": page["page_number"]
                 })
 
-                current_chunk = paragraph
+            if end >= len(text):
+                break
 
-        if current_chunk:
-            chunks.append({
-                "text": current_chunk,
-                "page_number": page["page_number"]
-            })
+            next_start = end - chunk_overlap
 
+            start = max(next_start, start + 1)
+            
     return chunks
 
 
